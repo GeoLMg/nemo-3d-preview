@@ -12,6 +12,10 @@
 включая варианты Bambu Studio и OrcaSlicer. Она может показывать обложку
 проекта или первый стол. Если подходящей картинки нет, рендерится геометрия.
 
+## Debian 13 (amd64)
+
+Скачайте .deb из [Releases](https://github.com/GeoLMg/nemo-3d-preview/releases/latest) и выполните `sudo apt install ./nemo-3d-preview_0.1.2_amd64.deb`. Для удаления используйте `sudo apt purge nemo-3d-preview`.
+
 ## Arch Linux
 
 Из каталога исходников с установленной группой base-devel:
@@ -23,7 +27,7 @@ makepkg -si
 Если пакет уже собран, вместо сборки:
 
 ```sh
-sudo pacman -U ./nemo-3d-preview-0.1.1-1-x86_64.pkg.tar.zst
+sudo pacman -U ./nemo-3d-preview-0.1.2-1-x86_64.pkg.tar.zst
 ```
 
 Для сборки нужны C++17, make, pkgconf и glm, для тестов Python 3.

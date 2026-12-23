@@ -1,5 +1,5 @@
 pkgname=nemo-3d-preview
-pkgver=0.1.1
+pkgver=0.1.2
 pkgrel=1
 pkgdesc='Offline software thumbnails for STL, OBJ and 3MF in Nemo'
 url="https://github.com/GeoLMg/nemo-3d-preview"
