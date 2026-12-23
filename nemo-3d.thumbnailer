@@ -1,0 +1,4 @@
+[Thumbnailer Entry]
+TryExec=nemo-3d-thumbnailer
+Exec=nemo-3d-thumbnailer %s %i %o
+MimeType=model/stl;model/obj;model/3mf;model/x.stl-ascii;model/x.stl-binary;application/sla;application/prs.wavefront-obj;application/vnd.ms-3mfdocument;

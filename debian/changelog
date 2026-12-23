@@ -1,0 +1,5 @@
+nemo-3d-preview (0.1.1) unstable; urgency=medium
+
+  * Initial Debian package with embedded 3MF preview support.
+
+ -- GeoLMg <GeoLMg@users.noreply.github.com>  Wed, 23 Dec 2026 21:00:00 +0300

@@ -1,0 +1,12 @@
+/src/
+/pkg/
+/nemo-3d-thumbnailer
+*.pkg.tar.*
+__pycache__/
+/debian/.debhelper/
+/debian/nemo-3d-preview/
+/debian/*.log
+/debian/*.substvars
+/debian/files
+/debian/debhelper-build-stamp
+*.deb

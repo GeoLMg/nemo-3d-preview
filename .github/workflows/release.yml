@@ -1,0 +1,85 @@
+name: Packages
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [arch, debian]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set package version
+        shell: bash
+        run: |
+          set -eu
+          version=$(sed -n 's/^pkgver=//p' PKGBUILD)
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            version=${GITHUB_REF_NAME#v}
+            sed -i "s/^pkgver=.*/pkgver=$version/;s/^pkgrel=.*/pkgrel=1/" PKGBUILD
+          fi
+          sed -i "1s/([^)]*)/($version)/" debian/changelog
+          mkdir out
+      - name: Build and test Arch Linux
+        if: matrix.distro == 'arch'
+        run: |
+          docker run --rm -v "$PWD:/source:ro" -v "$PWD/out:/out" archlinux:base-devel bash -euc '
+            pacman -Syu --noconfirm --needed base-devel glm libarchive libxml2 libpng python shared-mime-info
+            useradd -m builder
+            cp -r /source/. /home/builder/
+            cd /home/builder
+            chown -R builder:builder .
+            runuser -u builder -- makepkg --cleanbuild
+            pacman -U --noconfirm ./*.pkg.tar.zst
+            pacman -Qkk nemo-3d-preview
+            THUMBNAILER=/usr/bin/nemo-3d-thumbnailer python3 test.py
+            cp ./*.pkg.tar.zst /out/
+          '
+      - name: Build and test Debian 13
+        if: matrix.distro == 'debian'
+        run: |
+          docker run --rm -v "$PWD:/source:ro" -v "$PWD/out:/out" debian:trixie-slim bash -euc '
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get update
+            apt-get install -y --no-install-recommends build-essential debhelper pkg-config libglm-dev libarchive-dev libxml2-dev libpng-dev python3 shared-mime-info
+            cp -r /source /tmp/build
+            cd /tmp/build
+            dpkg-buildpackage -us -uc -b
+            apt-get install -y --no-install-recommends /tmp/nemo-3d-preview_*_amd64.deb
+            THUMBNAILER=/usr/bin/nemo-3d-thumbnailer python3 test.py
+            cp /tmp/nemo-3d-preview_*_amd64.deb /out/
+          '
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.distro }}
+          path: out/*
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: packages
+          merge-multiple: true
+      - name: Publish both packages and checksums
+        working-directory: packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum *.pkg.tar.zst *.deb > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes *.pkg.tar.zst *.deb SHA256SUMS

@@ -1,0 +1,9 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: nemo-3d-preview
+Source: https://github.com/GeoLMg/nemo-3d-preview
+
+Files: *
+Copyright: 2026 GeoLMg
+License: GPL-3
+ This program is distributed under version 3 of the GNU General Public License.
+ On Debian systems the complete text is in /usr/share/common-licenses/GPL-3.

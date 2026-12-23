@@ -1,0 +1,16 @@
+Source: nemo-3d-preview
+Section: graphics
+Priority: optional
+Maintainer: GeoLMg <GeoLMg@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13), pkg-config, libglm-dev, libarchive-dev, libxml2-dev, libpng-dev, python3
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/GeoLMg/nemo-3d-preview
+
+Package: nemo-3d-preview
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}, shared-mime-info
+Suggests: nemo
+Description: Offline thumbnails for STL, OBJ and 3MF models
+ An XDG thumbnailer that renders local models on the CPU or uses
+ an embedded PNG preview from a 3MF project.
